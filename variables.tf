@@ -8,7 +8,7 @@ variable "predefined_roles" {
       expression  = string
     }))
   }))
-  default     = []
+  default = []
 
   validation {
     condition = alltrue([
@@ -74,6 +74,12 @@ variable "user_principals" {
   default     = []
 }
 
+variable "service_account_members" {
+  description = "List of GCP service account IAM members (e.g., 'serviceAccount:name@project.iam.gserviceaccount.com') to assign roles to"
+  type        = list(string)
+  default     = []
+}
+
 variable "project_id" {
   description = "The GCP project ID to assign permissions at. Must provide either project_id or folder_id."
   type        = string
@@ -124,6 +130,6 @@ variable "jit_approval_user_principals" {
 
 variable "jit_entitlement_prefix" {
   description = "Prefix to use for the JIT entitlement ID"
-  type = string
-  default = null
+  type        = string
+  default     = null
 }

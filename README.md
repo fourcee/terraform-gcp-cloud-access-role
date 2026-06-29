@@ -1,12 +1,12 @@
 # terraform-gcp-cloud-access-role
 
-A Terraform module for deploying GCP IAM role assignments. This module allows you to create custom IAM roles and assign both predefined and custom roles to group and user principals at either the project or folder level, and optionally create PAM JIT entitlements instead of direct IAM assignments.
+A Terraform module for deploying GCP IAM role assignments. This module allows you to create custom IAM roles and assign both predefined and custom roles to group, user, and service account principals at either the project or folder level, and optionally create PAM JIT entitlements instead of direct IAM assignments.
 
 ## Features
 
 - Create custom IAM roles with specified permissions
-- Assign predefined GCP roles to group and user principals with optional IAM conditions
-- Assign custom roles to group and user principals with optional IAM conditions
+- Assign predefined GCP roles to group, user, and service account principals with optional IAM conditions
+- Assign custom roles to group, user, and service account principals with optional IAM conditions
 - Support for both project-level and folder-level IAM assignments
 - Optional JIT PAM entitlements using `google_privileged_access_manager_entitlement`
 
@@ -65,6 +65,10 @@ module "iam_assignment" {
 
   user_principals = [
     "user:alice@example.com"
+  ]
+
+  service_account_members = [
+    "serviceAccount:app-runtime@my-gcp-project.iam.gserviceaccount.com"
   ]
 }
 ```
@@ -138,6 +142,7 @@ module "iam_assignment" {
 | custom_roles | List of custom GCP roles to create and assign | <pre>list(object({<br>  role_id     = string<br>  title       = string<br>  description = string<br>  permissions = list(string)<br>  stage       = string<br>  condition = optional(object({<br>    title       = string<br>    description = string<br>    expression  = string<br>  }))<br>}))</pre> | `[]` | no |
 | group_principals | List of GCP group principals (e.g., 'group:example@example.com') to assign roles to | `list(string)` | `[]` | no |
 | user_principals | List of GCP user principals (e.g., 'user:example@example.com') to assign roles to | `list(string)` | `[]` | no |
+| service_account_members | List of GCP service account IAM members (e.g., 'serviceAccount:name@project.iam.gserviceaccount.com') to assign roles to | `list(string)` | `[]` | no |
 | project_id | The GCP project ID to assign permissions at. Must provide either project_id or folder_id. | `string` | `null` | no |
 | folder_id | The GCP folder ID to assign permissions at. Must provide either project_id or folder_id. | `string` | `null` | no |
 | organization_id | The GCP organization ID. Required when using folder_id to create custom roles at organization level. | `string` | `null` | no |
@@ -165,6 +170,7 @@ module "iam_assignment" {
 - Custom role stages can be: `ALPHA`, `BETA`, `GA`, or `DEPRECATED`
 - Group principals should be in the format `group:groupname@domain.com`
 - User principals should be in the format `user:username@domain.com`
+- Service account members should be in the format `serviceAccount:name@project.iam.gserviceaccount.com`
 - Predefined roles should use the full role name (e.g., `roles/viewer`) in the `role` field
 - IAM conditions are optional for predefined and custom role assignments; if provided, include `title`, `description`, and `expression`
 - When `jit_enabled = true`, regular IAM member assignments are skipped and a PAM entitlement is created instead

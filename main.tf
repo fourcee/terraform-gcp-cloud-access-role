@@ -17,11 +17,12 @@ locals {
       condition = try(role.condition, null)
     } if local.is_folder_level
   ]
+  role_principals = concat(var.group_principals, var.user_principals, var.service_account_members)
 
   # Create combinations of roles and principals for IAM bindings
   project_predefined_bindings = local.is_project_level ? flatten([
     for role in local.all_predefined_roles : [
-      for principal in concat(var.group_principals, var.user_principals) : {
+      for principal in local.role_principals : {
         role      = role.role
         principal = principal
         condition = try(role.condition, null)
@@ -31,7 +32,7 @@ locals {
 
   project_custom_bindings = local.is_project_level ? flatten([
     for role in local.all_custom_roles_project : [
-      for principal in concat(var.group_principals, var.user_principals) : {
+      for principal in local.role_principals : {
         role      = role.role
         principal = principal
         condition = role.condition
@@ -41,7 +42,7 @@ locals {
 
   folder_predefined_bindings = local.is_folder_level ? flatten([
     for role in local.all_predefined_roles : [
-      for principal in concat(var.group_principals, var.user_principals) : {
+      for principal in local.role_principals : {
         role      = role.role
         principal = principal
         condition = role.condition
@@ -51,7 +52,7 @@ locals {
 
   folder_custom_bindings = local.is_folder_level ? flatten([
     for role in local.all_custom_roles_org : [
-      for principal in concat(var.group_principals, var.user_principals) : {
+      for principal in local.role_principals : {
         role      = role.role
         principal = principal
         condition = role.condition
@@ -174,9 +175,9 @@ resource "google_folder_iam_member" "custom_role" {
 }
 
 resource "google_privileged_access_manager_entitlement" "jit" {
-  count = var.jit_enabled && (local.is_project_level || local.is_folder_level) && length(concat(var.group_principals, var.user_principals)) > 0 && length(local.jit_roles) > 0 ? 1 : 0
+  count = var.jit_enabled && (local.is_project_level || local.is_folder_level) && length(local.role_principals) > 0 && length(local.jit_roles) > 0 ? 1 : 0
 
-  entitlement_id       = "${var.jit_entitlement_prefix}-${substr(sha256(join(",", sort(concat([local.jit_parent], var.group_principals, var.user_principals, local.jit_roles)))), 0, 24)}"
+  entitlement_id       = "${var.jit_entitlement_prefix}-${substr(sha256(join(",", sort(concat([local.jit_parent], local.role_principals, local.jit_roles)))), 0, 24)}"
   location             = "global"
   parent               = local.jit_parent
   max_request_duration = "${var.jit_max_activation_duration_seconds}s"
@@ -194,7 +195,7 @@ resource "google_privileged_access_manager_entitlement" "jit" {
   }
 
   eligible_users {
-    principals = concat(var.group_principals, var.user_principals)
+    principals = local.role_principals
   }
 
   privileged_access {

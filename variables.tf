@@ -81,21 +81,32 @@ variable "service_account_members" {
 }
 
 variable "project_id" {
-  description = "The GCP project ID to assign permissions at. Must provide either project_id or folder_id."
+  description = "The GCP project ID to assign permissions at. Exactly one of project_id, folder_id, or organization_id-only organization scope must be selected."
   type        = string
   default     = null
 }
 
 variable "folder_id" {
-  description = "The GCP folder ID to assign permissions at. Must provide either project_id or folder_id."
+  description = "The GCP folder ID to assign permissions at. Leave null with organization_id set to assign at organization scope."
   type        = string
   default     = null
 }
 
 variable "organization_id" {
-  description = "The GCP organization ID. Required when using folder_id to create custom roles at organization level."
+  description = "The GCP organization ID. Required when using folder_id to create custom roles at organization level, or when folder_id is null for organization-scope assignments."
   type        = string
   default     = null
+}
+
+variable "scope_type" {
+  description = "Optional declared target scope type. If provided, it must match the scope inferred from project_id, folder_id, and organization_id."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.scope_type == null ? true : contains(["PROJECT", "FOLDER", "ORGANIZATION"], upper(trimspace(var.scope_type)))
+    error_message = "scope_type must be one of PROJECT, FOLDER, or ORGANIZATION when provided."
+  }
 }
 
 variable "jit_enabled" {

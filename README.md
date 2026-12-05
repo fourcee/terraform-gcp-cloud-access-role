@@ -143,9 +143,10 @@ module "iam_assignment" {
 | group_principals | List of GCP group principals (e.g., 'group:example@example.com') to assign roles to | `list(string)` | `[]` | no |
 | user_principals | List of GCP user principals (e.g., 'user:example@example.com') to assign roles to | `list(string)` | `[]` | no |
 | service_account_members | List of GCP service account IAM members (e.g., 'serviceAccount:name@project.iam.gserviceaccount.com') to assign roles to | `list(string)` | `[]` | no |
-| project_id | The GCP project ID to assign permissions at. Must provide either project_id or folder_id. | `string` | `null` | no |
-| folder_id | The GCP folder ID to assign permissions at. Must provide either project_id or folder_id. | `string` | `null` | no |
-| organization_id | The GCP organization ID. Required when using folder_id to create custom roles at organization level. | `string` | `null` | no |
+| project_id | The GCP project ID to assign permissions at. Set exactly one scope: project_id, folder_id, or organization_id alone for organization scope. | `string` | `null` | no |
+| folder_id | The GCP folder ID to assign permissions at. Leave null with organization_id set to assign at organization scope. | `string` | `null` | no |
+| organization_id | The GCP organization ID. Required with folder_id to create custom roles at organization level, or alone for organization-scope assignments. | `string` | `null` | no |
+| scope_type | Optional declared scope: `PROJECT`, `FOLDER`, or `ORGANIZATION`. When set, it must match the scope inferred from project_id, folder_id, and organization_id. | `string` | `null` | no |
 | jit_enabled | Whether to create JIT PAM entitlements instead of regular IAM assignments. | `bool` | `false` | no |
 | jit_require_justification | Whether PAM activation requests must include justification. | `bool` | `false` | no |
 | jit_max_activation_duration_seconds | Maximum PAM activation duration, in seconds. | `number` | `3600` | no |
@@ -164,7 +165,8 @@ module "iam_assignment" {
 
 ## Notes
 
-- You must provide either `project_id` or `folder_id`, but not both
+- Set exactly one scope: `project_id`, `folder_id`, or `organization_id` alone for organization scope
+- At organization scope, roles are bound on the organization itself, and JIT entitlements are created there
 - When using `folder_id`, you must also provide `organization_id` if creating custom roles
 - Custom roles at the folder level are created at the organization level and then assigned to the folder
 - Custom role stages can be: `ALPHA`, `BETA`, `GA`, or `DEPRECATED`
